@@ -15,6 +15,7 @@ class NativeLib {
         var initialized = false
             private set
         private var libraryLoaded = false
+        const val NATIVE_HOOKS_ENABLED = false
 
         private fun findNativeLibraryDirs(): List<File> {
             val app = runCatching {
@@ -108,6 +109,10 @@ class NativeLib {
     }
 
     fun initOnce(callback: NativeLib.() -> Unit): () -> Unit {
+        if (!NATIVE_HOOKS_ENABLED) {
+            Log.w("Purrfect", "Native hooks disabled (compat test)")
+            return {}
+        }
         if (initialized) throw IllegalStateException("NativeLib already initialized")
         return runCatching {
             ensureLibraryLoaded()
